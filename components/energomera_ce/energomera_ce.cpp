@@ -2,6 +2,7 @@
 #include "esphome/core/log.h"
 #include "energomera_ce.h"
 #include <algorithm>
+#include <cinttypes>
 
 // Put this in your .h file, usually near the class or in a helpers section
 
@@ -195,8 +196,9 @@ void CEComponent::dump_config() {
   ESP_LOGCONFIG(TAG, "  Receive timeout: %.1fs", this->receive_timeout_ / 1e3f);
   ESP_LOGCONFIG(TAG, "  Update interval: %.1fs", this->update_interval_ / 1e3f);
   LOG_PIN("  Flow Control Pin: ", this->flow_control_pin_);
-  ESP_LOGCONFIG(TAG, "  Password: 0x%08X", this->password_);
-  ESP_LOGCONFIG(TAG, "Data errors %d, proper reads %d", this->data_.read_errors, this->data_.proper_reads);
+  ESP_LOGCONFIG(TAG, "  Password: 0x%08" PRIX32, this->password_);
+  ESP_LOGCONFIG(TAG, "Data errors %" PRIu32 ", proper reads %" PRIu32, this->data_.read_errors,
+                this->data_.proper_reads);
 }
 
 void CEComponent::set_energy_sensor(uint8_t tariff, sensor::Sensor *sensor) {
@@ -408,7 +410,8 @@ void CEComponent::loop() {
     case State::PUBLISH_INFO: {
       this->log_state_();
       this->state_ = State::IDLE;
-      ESP_LOGD(TAG, "Data errors %d, proper reads %d", this->data_.read_errors, this->data_.proper_reads);
+      ESP_LOGD(TAG, "Data errors %" PRIu32 ", proper reads %" PRIu32, this->data_.read_errors,
+               this->data_.proper_reads);
 
       if (!this->data_.meter_found) {
         PUBLISH_TEXT_SENSOR(this->reading_state_text_sensor_, STATE_METER_NOT_FOUND);
